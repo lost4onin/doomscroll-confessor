@@ -13,7 +13,7 @@ for (const target of ["chromium", "firefox"]) {
     bundle: true,
     outdir: out,
     entryNames: "[name]",
-    target: ["chrome120", "firefox128"],
+    target: ["chrome126", "firefox128"],
   });
   for (const file of ["options.html", "page.css"])
     await cp(`src/options/${file}`, `${out}/${file}`);

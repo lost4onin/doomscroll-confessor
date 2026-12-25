@@ -26,6 +26,6 @@ export function manifestFor(target, version) {
   return {
     ...manifest,
     background: { service_worker: "worker.js" },
-    minimum_chrome_version: "120",
+    minimum_chrome_version: "126",
   };
 }

@@ -13,7 +13,7 @@ export function createChapel({ store, grants }) {
       const before = await store.read();
       const after = await change(before);
       if (after !== before) await store.write(after);
-      return after;
+      return { before, after };
     });
     last = run.catch(() => {});
     return run;
@@ -23,8 +23,10 @@ export function createChapel({ store, grants }) {
     async changeSettings(message) {
       switch (message.type) {
         case "add-site": {
-          const { sites } = await update((state) => addSite(state, message.site));
-          if (!sites.includes(message.site)) return { ok: false, kind: "not-added" };
+          const { before, after } = await update((state) => addSite(state, message.site));
+          if (!after.sites.includes(message.site)) return { ok: false, kind: "not-added" };
+          const absorbed = before.sites.filter((site) => !after.sites.includes(site));
+          await Promise.all(absorbed.map(grants.release));
           return { ok: true };
         }
         case "remove-site":
