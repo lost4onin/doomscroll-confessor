@@ -37,6 +37,10 @@ test("the booth shows only when there is something to do in it", () => {
   assert.equal(boothFor(play(scroll, leave), "a.com"), null);
   assert.equal(boothFor(play(scroll), "a.com").minutes, 1);
   assert.equal(boothFor(play(scroll, enter), "a.com").phase, "confessing");
-  const answered = play(scroll, enter, { type: "confess", reply: "Hm." });
-  assert.deepEqual(boothFor(answered, "a.com"), { phase: "penance", reply: "Hm." });
+  const answered = play(scroll, enter, { type: "confess", reply: "Hm.", penance: "water" });
+  assert.deepEqual(boothFor(answered, "a.com"), {
+    phase: "penance",
+    reply: "Hm.",
+    penance: "Drink a glass of water. All of it. Standing up.",
+  });
 });

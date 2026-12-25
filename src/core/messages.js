@@ -16,6 +16,7 @@ const visits = {
   look: () => ({ type: "look" }),
   enter: () => ({ type: "enter" }),
   leave: () => ({ type: "leave" }),
+  atone: () => ({ type: "atone" }),
   confess: (raw) => {
     const text = parseConfession(raw.text);
     return text && { type: "confess", text };

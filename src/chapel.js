@@ -1,6 +1,7 @@
-import { addConfession, countToday } from "./core/confessions.js";
+import { addConfession, atone, countToday } from "./core/confessions.js";
 import { advance, boothFor, wake } from "./core/session.js";
 import { covers } from "./core/sites.js";
+import { pickPenance } from "./core/penances.js";
 import { answerTo } from "./core/priest.js";
 import { addSite, removeSite } from "./core/state.js";
 
@@ -58,14 +59,22 @@ export function createChapel({ store, sessions, grants, watchers, now, random })
         const all = await sessions.read();
         const time = now();
         const before = wake(all[site], time);
-        let reply;
+        let judgement = {};
         if (message.type === "confess" && before.phase === "confessing") {
-          reply = answerTo(message.text, countToday(state.confessions, time), random);
-          await store.write(addConfession(state, { site, at: time, text: message.text }));
+          judgement = {
+            reply: answerTo(message.text, countToday(state.confessions, time), random),
+            penance: pickPenance(state.confessions.at(-1)?.penance, random),
+          };
+          const { penance } = judgement;
+          const confession = { site, at: time, text: message.text, penance, atoned: false };
+          await store.write(addConfession(state, confession));
+        }
+        if (message.type === "atone" && before.phase === "penance") {
+          await store.write(atone(state, site));
         }
         const session = advance(before, {
           ...message,
-          reply,
+          ...judgement,
           now: time,
           thresholdMs: state.thresholdMinutes * 60_000,
         });

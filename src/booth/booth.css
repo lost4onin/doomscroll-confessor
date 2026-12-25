@@ -77,6 +77,12 @@ p {
   overflow-wrap: anywhere;
 }
 
+.penance {
+  padding: 16px 0;
+  border: solid var(--line);
+  border-width: 1px 0;
+}
+
 .quiet {
   margin: 0;
   color: var(--quiet);

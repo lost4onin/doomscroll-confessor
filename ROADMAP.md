@@ -6,11 +6,11 @@
 - [x] S3 scroll and time tracker
 - [x] S4 confessional overlay
 - [x] S5 replies
-- [ ] S6 penances
+- [x] S6 penances
 - [ ] S7 stats page
 - [ ] S8 icons, install steps for Chrome and Brave
 - [ ] SZ final review and fixes
 
 ## Next up
 
-S6.
+S7.

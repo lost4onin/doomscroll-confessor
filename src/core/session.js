@@ -1,3 +1,5 @@
+import { penanceText } from "./penances.js";
+
 /** Away from a site for this long and the count starts again. */
 const GAP_MS = 10 * 60_000;
 
@@ -19,8 +21,9 @@ const transitions = {
   },
   enter: (session) => (session.phase === "due" ? { ...session, phase: "confessing" } : session),
   leave: (session) => (countable.has(session.phase) ? session : DONE),
-  confess: (session, { reply }) =>
-    session.phase === "confessing" ? { phase: "penance", activeMs: 0, reply } : session,
+  confess: (session, { reply, penance }) =>
+    session.phase === "confessing" ? { phase: "penance", activeMs: 0, reply, penance } : session,
+  atone: (session) => (session.phase === "penance" ? DONE : session),
 };
 
 /** One visit to a listed site: idle, tracking, due, confessing, penance, done, and round again. */
@@ -37,7 +40,7 @@ export function boothFor(session, site) {
     case "confessing":
       return { phase: "confessing", site };
     case "penance":
-      return { phase: "penance", reply: session.reply };
+      return { phase: "penance", reply: session.reply, penance: penanceText(session.penance) };
     default:
       return null;
   }

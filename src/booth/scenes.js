@@ -64,10 +64,12 @@ export const scenes = {
   penance: (booth, send) => [
     heading("So."),
     element("p", { textContent: booth.reply }),
+    element("p", { className: "penance", textContent: booth.penance }),
     element(
       "div",
       { className: "actions" },
-      action("Go in peace", () => send({ type: "leave" })),
+      action("It is done", () => send({ type: "atone" })),
+      action("I refuse", () => send({ type: "leave" })),
     ),
   ],
 };

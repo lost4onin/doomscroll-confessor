@@ -114,7 +114,9 @@ test("a confession is kept once, however often it is sent", async () => {
   await chapel.visit("a.com", { type: "enter" });
   await chapel.visit("a.com", { type: "confess", text: "I read the comments." });
   await chapel.visit("a.com", { type: "confess", text: "I read the comments." });
-  assert.deepEqual(state().confessions, [{ site: "a.com", at: 0, text: "I read the comments." }]);
+  assert.deepEqual(state().confessions, [
+    { site: "a.com", at: 0, text: "I read the comments.", penance: "water", atoned: false },
+  ]);
 });
 
 test("reloading the page does not get anyone out of the booth", async () => {
@@ -122,4 +124,26 @@ test("reloading the page does not get anyone out of the booth", async () => {
   await openBooth(chapel);
   const { booth } = await chapel.visit("a.com", { type: "look" });
   assert.deepEqual(booth, { phase: "due", site: "a.com", minutes: 1 });
+});
+
+test("a penance is only marked as done by whoever was given it", async () => {
+  const { chapel, state } = setUp({ sites: ["a.com"], thresholdMinutes: 1 });
+  for (const type of ["enter", "atone"]) {
+    await openBooth(chapel);
+    await chapel.visit("a.com", { type });
+  }
+  assert.deepEqual(state().confessions, []);
+  await chapel.visit("a.com", { type: "confess", text: "Again." });
+  await chapel.visit("a.com", { type: "atone" });
+  assert.equal(state().confessions[0].atoned, true);
+});
+
+test("refusing the penance closes the booth and is remembered", async () => {
+  const { chapel, state } = setUp({ sites: ["a.com"], thresholdMinutes: 1 });
+  await openBooth(chapel);
+  await chapel.visit("a.com", { type: "enter" });
+  await chapel.visit("a.com", { type: "confess", text: "Again." });
+  const { booth } = await chapel.visit("a.com", { type: "leave" });
+  assert.equal(booth, null);
+  assert.equal(state().confessions[0].atoned, false);
 });

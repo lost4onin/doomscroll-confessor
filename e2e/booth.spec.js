@@ -21,14 +21,14 @@ test("the booth opens, hears a confession and closes", async ({ feed, worker }) 
   await feed.keyboard.type("<b>I read the comments.</b>");
   await feed.screenshot({ path: "test-results/confessing.png" });
   await feed.getByRole("button", { name: "Confess" }).click();
-  await expect(feed.getByRole("button", { name: "Go in peace" })).toBeVisible();
+  await expect(feed.getByRole("button", { name: "I refuse" })).toBeVisible();
   await feed.screenshot({ path: "test-results/penance.png" });
-  await feed.getByRole("button", { name: "Go in peace" }).click();
+  await feed.getByRole("button", { name: "It is done" }).click();
   await expect(feed.getByRole("dialog")).toBeHidden();
 
   const { state } = await worker.evaluate(() => chrome.storage.local.get("state"));
   expect(state.confessions).toMatchObject([
-    { site: "feed.test", text: "<b>I read the comments.</b>" },
+    { site: "feed.test", text: "<b>I read the comments.</b>", atoned: true },
   ]);
   expect(await feed.evaluate(() => window.overheard)).toEqual([]);
 });
