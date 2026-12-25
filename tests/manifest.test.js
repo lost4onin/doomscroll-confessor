@@ -14,3 +14,14 @@ test("only Firefox gets the Gecko id", () => {
   assert.ok(manifestFor("firefox", "1.0.0").browser_specific_settings.gecko.id);
   assert.equal(manifestFor("chromium", "1.0.0").browser_specific_settings, undefined);
 });
+
+test("each browser gets the one background key it understands", () => {
+  assert.deepEqual(manifestFor("chromium", "1.0.0").background, { service_worker: "worker.js" });
+  assert.deepEqual(manifestFor("firefox", "1.0.0").background, { scripts: ["worker.js"] });
+});
+
+test("extension pages may run their own scripts and nothing else", () => {
+  const policy = manifestFor("chromium", "1.0.0").content_security_policy.extension_pages;
+  assert.match(policy, /default-src 'none'/);
+  assert.doesNotMatch(policy, /unsafe|https?:/);
+});

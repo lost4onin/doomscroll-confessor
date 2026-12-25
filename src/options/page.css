@@ -1,0 +1,67 @@
+:root {
+  color-scheme: dark;
+  --ink: #0e0e0d;
+  --line: #4a473f;
+  --text: #dcd8cc;
+  --quiet: #9a9588;
+  --light: #e9a54b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(12rem, 32vw) 1fr;
+  background: var(--ink);
+  color: var(--text);
+  font:
+    1.125rem/1.6 "Iowan Old Style",
+    "Palatino Linotype",
+    Palatino,
+    Georgia,
+    serif;
+}
+
+#screen {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  border-right: 1px solid var(--line);
+}
+
+main {
+  max-width: 40rem;
+  padding: 4rem 3rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.quiet {
+  color: var(--quiet);
+}
+
+@media (max-width: 40rem) {
+  body {
+    display: block;
+  }
+
+  #screen {
+    position: static;
+    height: 9rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  main {
+    padding: 2rem 1.25rem;
+  }
+}

@@ -5,14 +5,24 @@ export function manifestFor(target, version) {
     name: "Doomscroll Confessor",
     version,
     description: "Scroll too long and a confessional opens. Say what you did.",
+    action: { default_title: "Doomscroll Confessor" },
+    options_ui: { page: "options.html", open_in_tab: true },
+    content_security_policy: {
+      extension_pages: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'",
+    },
   };
   if (target === "firefox") {
     return {
       ...manifest,
+      background: { scripts: ["worker.js"] },
       browser_specific_settings: {
         gecko: { id: "doomscroll-confessor@lost4onin.github.io", strict_min_version: "128.0" },
       },
     };
   }
-  return { ...manifest, minimum_chrome_version: "120" };
+  return {
+    ...manifest,
+    background: { service_worker: "worker.js" },
+    minimum_chrome_version: "120",
+  };
 }
