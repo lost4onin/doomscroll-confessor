@@ -3,7 +3,22 @@
 A browser extension. Scroll a site you listed for too long and a confessional
 opens: you confess, a dry priest answers, and you get a small penance.
 
-Being built in slices; [ROADMAP.md](ROADMAP.md) says what works so far.
+## Install
+
+Get a build: either run the two commands under [Build](#build), or, signed in to
+GitHub, open the latest green run under
+[Actions](https://github.com/lost4onin/doomscroll-confessor/actions), download
+`doomscroll-confessor-chromium` and unzip it.
+
+- **Chrome**: open `chrome://extensions`, turn on Developer mode, click Load
+  unpacked and pick the folder (`dist/chromium` if you built it).
+- **Brave**: the same from `brave://extensions`.
+- **Firefox** 128 or newer: open `about:debugging#/runtime/this-firefox`, click
+  Load Temporary Add-on and pick `manifest.json` in the Firefox build. It is
+  gone after a restart.
+
+The options open by themselves. Add a site, allow it, and reload any tab where
+it was already open.
 
 ## Build
 

@@ -1,3 +1,5 @@
+const icons = Object.fromEntries([16, 32, 48, 128].map((size) => [size, `icons/${size}.png`]));
+
 /** Chromium and Firefox disagree on a few manifest keys, so each gets its own copy. */
 export function manifestFor(target, version) {
   const manifest = {
@@ -5,7 +7,8 @@ export function manifestFor(target, version) {
     name: "Doomscroll Confessor",
     version,
     description: "Scroll too long and a confessional opens. Say what you did.",
-    action: { default_title: "Doomscroll Confessor" },
+    icons,
+    action: { default_title: "Doomscroll Confessor", default_icon: icons },
     permissions: ["storage", "scripting"],
     // Nothing is granted up front; each listed site is asked for by name.
     optional_host_permissions: ["https://*/*"],

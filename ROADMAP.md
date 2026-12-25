@@ -9,9 +9,9 @@
 - [x] S6 penances
 - [x] S7 stats page
 - [x] Export and delete for confessions
-- [ ] S8 icons, install steps for Chrome and Brave
+- [x] S8 icons, install steps for Chrome and Brave
 - [ ] SZ final review and fixes
 
 ## Next up
 
-S8.
+SZ. Not yet tried by hand: Brave, Firefox, and the real permission prompt.

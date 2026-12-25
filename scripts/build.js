@@ -23,5 +23,9 @@ for (const target of ["chromium", "firefox"]) {
   });
   for (const file of ["options.html", "stats.html", "page.css"])
     await cp(`src/options/${file}`, `${out}/${file}`);
+  await cp("src/icons", `${out}/icons`, {
+    recursive: true,
+    filter: (path) => !path.endsWith(".svg"),
+  });
   await writeFile(`${out}/manifest.json`, JSON.stringify(manifestFor(target, version), null, 2));
 }

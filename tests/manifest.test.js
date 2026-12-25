@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { manifestFor } from "../src/manifest.js";
 
@@ -30,4 +31,9 @@ test("no site access is granted up front", () => {
   const manifest = manifestFor("chromium", "1.0.0");
   assert.equal(manifest.host_permissions, undefined);
   assert.deepEqual(manifest.optional_host_permissions, ["https://*/*"]);
+});
+
+test("every icon the manifest names is drawn", () => {
+  const { icons } = manifestFor("chromium", "1.0.0");
+  for (const path of Object.values(icons)) assert.ok(existsSync(`src/${path}`), path);
 });
