@@ -64,3 +64,13 @@ test("reloading brings the booth back, Escape is a way out, and it fits a phone"
   await feed.keyboard.press("Escape");
   await expect(feed.getByRole("dialog")).toBeHidden();
 });
+
+test("a page that throws the booth out gets it back, still modal", async ({ feed }) => {
+  const dialog = feed.getByRole("dialog");
+  await expect(dialog).toBeVisible({ timeout: 15_000 });
+  await feed.evaluate(() => document.documentElement.lastElementChild.remove());
+  await expect(dialog).toBeHidden();
+  await feed.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(dialog).toBeVisible();
+  expect(await dialog.evaluate((node) => node.matches(":modal"))).toBe(true);
+});

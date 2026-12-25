@@ -80,9 +80,12 @@ export function createBooth(send) {
         phase = booth.phase;
         words.replaceChildren(...scenes[phase](booth, act));
       }
-      if (host.isConnected) return focusFirst();
-      document.documentElement.append(host);
-      dialog.showModal();
+      // The page may have thrown the host out, which leaves the dialog open but not modal.
+      if (!dialog.matches(":modal")) {
+        dialog.close();
+        document.documentElement.append(host);
+        dialog.showModal();
+      }
       focusFirst();
     },
   };
