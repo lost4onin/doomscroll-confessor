@@ -31,6 +31,12 @@ export default [
     },
   },
   {
+    // Callbacks handed to the browser run there, not in Node.
+    files: ["e2e/**"],
+    languageOptions: { globals: { ...globals.browser, chrome: "readonly" } },
+    rules: { "no-empty-pattern": ["error", { allowObjectPatternsAsParameters: true }] },
+  },
+  {
     files: ["scripts/**", "tests/**", "e2e/**", "*.config.js"],
     languageOptions: { globals: globals.node },
   },

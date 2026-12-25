@@ -14,14 +14,23 @@ npm ci
 npm run build
 ```
 
+`npm run test:e2e` drives the built extension in a real Chromium
+(`npx playwright install chromium` once, first; `E2E_CHANNEL=msedge` uses the installed Edge instead).
+
 `dist/chromium` is for Chrome, Brave and Edge, `dist/firefox` for Firefox.
+
+## What counts
+
+Time counts while the tab is visible and you scrolled in the last 30 seconds.
+Ten minutes away from a site resets it.
 
 ## Permissions
 
-| Permission                      | Why                                                           |
-| ------------------------------- | ------------------------------------------------------------- |
-| `storage`                       | Keeps your settings in this browser.                          |
-| Site access, one site at a time | Asked for when you add a site, given back when you remove it. |
+| Permission                      | Why                                                            |
+| ------------------------------- | -------------------------------------------------------------- |
+| `storage`                       | Keeps your settings in this browser.                           |
+| `scripting`                     | Puts the scroll timer on the sites you listed, and only there. |
+| Site access, one site at a time | Asked for when you add a site, given back when you remove it.  |
 
 ## Licence
 

@@ -9,7 +9,7 @@ for (const target of ["chromium", "firefox"]) {
   const out = `dist/${target}`;
   await mkdir(out, { recursive: true });
   await build({
-    entryPoints: ["src/worker.js", "src/options/options.js"],
+    entryPoints: ["src/worker.js", "src/watch.js", "src/options/options.js"],
     bundle: true,
     outdir: out,
     entryNames: "[name]",

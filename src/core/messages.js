@@ -1,10 +1,17 @@
 import { isSite } from "./sites.js";
 import { isThreshold } from "./state.js";
+import { MAX_TICK_MS } from "./tracker.js";
 
 const settings = {
   "add-site": ({ site }) => isSite(site) && { type: "add-site", site },
   "remove-site": ({ site }) => isSite(site) && { type: "remove-site", site },
   "set-threshold": ({ minutes }) => isThreshold(minutes) && { type: "set-threshold", minutes },
+};
+
+const isActiveMs = (value) => Number.isFinite(value) && value > 0 && value <= MAX_TICK_MS;
+
+const visits = {
+  progress: ({ activeMs }) => isActiveMs(activeMs) && { type: "progress", activeMs },
 };
 
 function parse(kinds, raw) {
@@ -14,3 +21,6 @@ function parse(kinds, raw) {
 
 /** Messages the extension's own pages may send. Returns null for anything else. */
 export const parseSettingsMessage = (raw) => parse(settings, raw);
+
+/** Messages the script on a listed site may send. Returns null for anything else. */
+export const parseVisitMessage = (raw) => parse(visits, raw);

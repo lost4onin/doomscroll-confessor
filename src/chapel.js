@@ -1,23 +1,30 @@
+import { advance, wake } from "./core/session.js";
+import { covers } from "./core/sites.js";
 import { addSite, removeSite } from "./core/state.js";
 
 /**
  * The use cases, and the only writer to storage.
- * `store` reads and writes the state; `grants` answers for the browser's site permissions.
+ * `store` and `sessions` read and write; `grants` answers for the browser's site
+ * permissions; `watchers` puts the tracking script on the listed sites; `now` is the clock.
  */
-export function createChapel({ store, grants }) {
+export function createChapel({ store, sessions, grants, watchers, now }) {
   let last = Promise.resolve();
 
-  /** One change at a time, or two tabs would overwrite each other. */
-  function update(change) {
-    const run = last.then(async () => {
-      const before = await store.read();
-      const after = await change(before);
-      if (after !== before) await store.write(after);
-      return { before, after };
-    });
+  /** One job at a time, or two tabs would overwrite each other. */
+  function enqueue(job) {
+    const run = last.then(job);
     last = run.catch(() => {});
     return run;
   }
+
+  const update = (change) =>
+    enqueue(async () => {
+      const before = await store.read();
+      const after = await change(before);
+      if (after !== before) await store.write(after);
+      if (after.sites !== before.sites) await watchers.cover(after.sites);
+      return { before, after };
+    });
 
   return {
     async changeSettings(message) {
@@ -38,6 +45,26 @@ export function createChapel({ store, grants }) {
           return { ok: true };
       }
     },
+
+    /** A message from a page on `host`. */
+    visit: (host, message) =>
+      enqueue(async () => {
+        const { sites, thresholdMinutes } = await store.read();
+        const site = sites.find((listed) => covers(listed, host));
+        if (!site) return { ok: false, kind: "not-listed" };
+        const all = await sessions.read();
+        const time = now();
+        const session = advance(wake(all[site], time), {
+          ...message,
+          now: time,
+          thresholdMs: thresholdMinutes * 60_000,
+        });
+        await sessions.write({ ...all, [site]: session });
+        return { ok: true };
+      }),
+
+    /** The browser forgets the tracking script when the extension updates. */
+    resume: () => enqueue(async () => watchers.cover((await store.read()).sites)),
 
     /** Permission can be taken back in the browser's own settings; the list follows. */
     async dropRevoked() {

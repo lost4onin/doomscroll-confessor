@@ -4,6 +4,9 @@ import { createChapel } from "../src/chapel.js";
 import { emptyState } from "../src/core/state.js";
 
 function setUp(initial = {}) {
+  let visits = {};
+  let time = 0;
+  const covered = [];
   let state = { ...emptyState(), ...initial };
   const revoked = new Set();
   const store = {
@@ -16,7 +19,21 @@ function setUp(initial = {}) {
     has: async (site) => !revoked.has(site),
     release: async (site) => revoked.add(site),
   };
-  return { chapel: createChapel({ store, grants }), revoked, state: () => state };
+  const sessions = {
+    read: async () => visits,
+    write: async (next) => {
+      visits = next;
+    },
+  };
+  const watchers = { cover: async (sites) => covered.push(sites) };
+  return {
+    chapel: createChapel({ store, sessions, grants, watchers, now: () => time }),
+    covered,
+    pass: (ms) => (time += ms),
+    revoked,
+    state: () => state,
+    visits: () => visits,
+  };
 }
 
 test("sites added at the same moment are all kept", async () => {
@@ -53,4 +70,36 @@ test("the threshold is saved without touching the list", async () => {
   await chapel.changeSettings({ type: "set-threshold", minutes: 5 });
   assert.equal(state().thresholdMinutes, 5);
   assert.deepEqual(state().sites, ["a.com"]);
+});
+
+test("the tracking script follows the list, and comes back after an update", async () => {
+  const { chapel, covered } = setUp();
+  await chapel.changeSettings({ type: "add-site", site: "a.com" });
+  await chapel.changeSettings({ type: "set-threshold", minutes: 5 });
+  await chapel.resume();
+  assert.deepEqual(covered, [["a.com"], ["a.com"]]);
+});
+
+test("time on a subdomain counts for the listed site", async () => {
+  const { chapel, visits } = setUp({ sites: ["a.com"], thresholdMinutes: 1 });
+  for (let i = 0; i < 6; i++)
+    await chapel.visit("www.a.com", { type: "progress", activeMs: 9_999 });
+  assert.equal(visits()["a.com"].phase, "tracking");
+  await chapel.visit("a.com", { type: "progress", activeMs: 9_999 });
+  assert.equal(visits()["a.com"].phase, "due");
+});
+
+test("a page that is not on the list is told so and leaves no trace", async () => {
+  const { chapel, visits } = setUp({ sites: ["a.com"] });
+  const answer = await chapel.visit("b.com", { type: "progress", activeMs: 1 });
+  assert.deepEqual(answer, { ok: false, kind: "not-listed" });
+  assert.deepEqual(visits(), {});
+});
+
+test("ten minutes away starts the count again", async () => {
+  const { chapel, pass, visits } = setUp({ sites: ["a.com"] });
+  await chapel.visit("a.com", { type: "progress", activeMs: 5_000 });
+  pass(10 * 60_000 + 1);
+  await chapel.visit("a.com", { type: "progress", activeMs: 1_000 });
+  assert.equal(visits()["a.com"].activeMs, 1_000);
 });

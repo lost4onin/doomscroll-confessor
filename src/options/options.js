@@ -69,5 +69,5 @@ $("threshold").addEventListener("change", async () => {
 });
 
 $("screen").append(lattice());
-chrome.storage.onChanged.addListener(render);
+chrome.storage.local.onChanged.addListener(render);
 render();
