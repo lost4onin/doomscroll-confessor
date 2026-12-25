@@ -1,5 +1,5 @@
 import { createChapel } from "./chapel.js";
-import { parseSettingsMessage, parseVisitMessage } from "./core/messages.js";
+import { route } from "./core/route.js";
 import { originOf } from "./core/sites.js";
 import { sessions, store } from "./store.js";
 
@@ -29,14 +29,9 @@ const chapel = createChapel({
 });
 
 async function answer(raw, sender) {
-  // Where a message came from is the browser's word, never the message's own.
-  if (sender.url?.startsWith(chrome.runtime.getURL(""))) {
-    const message = parseSettingsMessage(raw);
-    if (message) return chapel.changeSettings(message);
-  } else if (sender.tab) {
-    const message = parseVisitMessage(raw);
-    if (message) return chapel.visit(new URL(sender.url).hostname, message);
-  }
+  const { settings, visit, host } = route(raw, sender, chrome.runtime.getURL("")) ?? {};
+  if (settings) return chapel.changeSettings(settings);
+  if (visit) return chapel.visit(host, visit);
   return { ok: false, kind: "validation" };
 }
 

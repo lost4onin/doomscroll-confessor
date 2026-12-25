@@ -74,3 +74,11 @@ test("a page that throws the booth out gets it back, still modal", async ({ feed
   await expect(dialog).toBeVisible();
   expect(await dialog.evaluate((node) => node.matches(":modal"))).toBe(true);
 });
+
+test("taking a site off the list closes its booth", async ({ feed, options }) => {
+  await expect(feed.getByRole("dialog")).toBeVisible({ timeout: 15_000 });
+  await options.getByRole("button", { name: "Remove feed.test" }).click();
+  await expect(options.getByRole("listitem")).toHaveCount(0);
+  await feed.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(feed.getByRole("dialog")).toBeHidden();
+});
