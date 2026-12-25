@@ -68,6 +68,22 @@ $("threshold").addEventListener("change", async () => {
   $("patience").textContent = ok ? "Saved." : "Could not save that. Try again.";
 });
 
+$("export").addEventListener("click", async () => {
+  const { confessions } = await store.read();
+  const file = new Blob([JSON.stringify(confessions, null, 2)], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = "confessions.json";
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
+
+$("delete").addEventListener("click", async () => {
+  if (!confirm("Delete every confession? This cannot be undone.")) return;
+  const { ok } = await send({ type: "delete-confessions" });
+  $("kept").textContent = ok ? "All gone." : "Could not delete them. Try again.";
+});
+
 $("screen").append(lattice());
 chrome.storage.local.onChanged.addListener(({ state: { oldValue, newValue } }) => {
   // A confession elsewhere should not redraw the form under someone's cursor.

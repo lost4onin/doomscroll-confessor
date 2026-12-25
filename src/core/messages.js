@@ -7,6 +7,7 @@ const settings = {
   "add-site": ({ site }) => isSite(site) && { type: "add-site", site },
   "remove-site": ({ site }) => isSite(site) && { type: "remove-site", site },
   "set-threshold": ({ minutes }) => isThreshold(minutes) && { type: "set-threshold", minutes },
+  "delete-confessions": () => ({ type: "delete-confessions" }),
 };
 
 const isActiveMs = (value) => Number.isFinite(value) && value > 0 && value <= MAX_TICK_MS;

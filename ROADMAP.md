@@ -8,9 +8,10 @@
 - [x] S5 replies
 - [x] S6 penances
 - [x] S7 stats page
+- [x] Export and delete for confessions
 - [ ] S8 icons, install steps for Chrome and Brave
 - [ ] SZ final review and fixes
 
 ## Next up
 
-Export and delete for confessions, then S8.
+S8.

@@ -47,6 +47,9 @@ export function createChapel({ store, sessions, grants, watchers, now, random })
         case "set-threshold":
           await update((state) => ({ ...state, thresholdMinutes: message.minutes }));
           return { ok: true };
+        case "delete-confessions":
+          await update((state) => ({ ...state, confessions: [] }));
+          return { ok: true };
       }
     },
 

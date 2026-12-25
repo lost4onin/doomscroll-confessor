@@ -147,3 +147,10 @@ test("refusing the penance closes the booth and is remembered", async () => {
   assert.equal(booth, null);
   assert.equal(state().confessions[0].atoned, false);
 });
+
+test("deleting the confessions leaves the settings alone", async () => {
+  const { chapel, state } = setUp({ sites: ["a.com"], confessions: [{ site: "a.com" }] });
+  await chapel.changeSettings({ type: "delete-confessions" });
+  assert.deepEqual(state().confessions, []);
+  assert.deepEqual(state().sites, ["a.com"]);
+});
