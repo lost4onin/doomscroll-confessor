@@ -2,8 +2,16 @@ import { covers, isSite } from "./sites.js";
 
 const VERSION = 1;
 export const MAX_SITES = 50;
+export const THRESHOLD = { min: 1, max: 120, default: 15 };
 
-export const emptyState = () => ({ version: VERSION, sites: [] });
+export const emptyState = () => ({
+  version: VERSION,
+  sites: [],
+  thresholdMinutes: THRESHOLD.default,
+});
+
+export const isThreshold = (value) =>
+  Number.isInteger(value) && value >= THRESHOLD.min && value <= THRESHOLD.max;
 
 /** Storage is untrusted: anything that does not fit the schema falls back to its default. */
 export function readState(raw) {
@@ -11,6 +19,7 @@ export function readState(raw) {
   return {
     version: VERSION,
     sites: Array.isArray(raw.sites) ? raw.sites.filter(isSite).slice(0, MAX_SITES) : [],
+    thresholdMinutes: isThreshold(raw.thresholdMinutes) ? raw.thresholdMinutes : THRESHOLD.default,
   };
 }
 

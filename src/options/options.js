@@ -1,5 +1,5 @@
 import { covers, originOf, parseSite } from "../core/sites.js";
-import { MAX_SITES } from "../core/state.js";
+import { isThreshold, MAX_SITES, THRESHOLD } from "../core/state.js";
 import { lattice } from "../lattice.js";
 import { store } from "../store.js";
 
@@ -27,7 +27,9 @@ function siteRow(site) {
 }
 
 async function render() {
-  ({ sites } = await store.read());
+  const state = await store.read();
+  sites = state.sites;
+  $("threshold").value = state.thresholdMinutes;
   $("sites").replaceChildren(...sites.map(siteRow));
   $("none").hidden = sites.length > 0;
 }
@@ -53,6 +55,17 @@ $("add").addEventListener("submit", async (event) => {
   if (!ok) return say(`Could not add ${site}. Try again.`);
   $("site").value = "";
   say(`${site} is on the list. Reload any tab where it is already open.`);
+});
+
+Object.assign($("threshold"), { min: THRESHOLD.min, max: THRESHOLD.max });
+$("threshold").addEventListener("change", async () => {
+  const minutes = $("threshold").valueAsNumber;
+  if (!isThreshold(minutes)) {
+    $("patience").textContent = `Pick a whole number from ${THRESHOLD.min} to ${THRESHOLD.max}.`;
+    return;
+  }
+  const { ok } = await send({ type: "set-threshold", minutes });
+  $("patience").textContent = ok ? "Saved." : "Could not save that. Try again.";
 });
 
 $("screen").append(lattice());

@@ -1,8 +1,10 @@
 import { isSite } from "./sites.js";
+import { isThreshold } from "./state.js";
 
 const settings = {
   "add-site": ({ site }) => isSite(site) && { type: "add-site", site },
   "remove-site": ({ site }) => isSite(site) && { type: "remove-site", site },
+  "set-threshold": ({ minutes }) => isThreshold(minutes) && { type: "set-threshold", minutes },
 };
 
 function parse(kinds, raw) {

@@ -33,6 +33,9 @@ export function createChapel({ store, grants }) {
           await update((state) => removeSite(state, message.site));
           await grants.release(message.site);
           return { ok: true };
+        case "set-threshold":
+          await update((state) => ({ ...state, thresholdMinutes: message.minutes }));
+          return { ok: true };
       }
     },
 

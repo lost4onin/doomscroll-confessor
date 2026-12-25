@@ -47,3 +47,10 @@ test("a parent domain gives back the permissions of the subdomains it replaces",
   await chapel.changeSettings({ type: "add-site", site: "a.com" });
   assert.deepEqual([...revoked], ["old.a.com"]);
 });
+
+test("the threshold is saved without touching the list", async () => {
+  const { chapel, state } = setUp({ sites: ["a.com"] });
+  await chapel.changeSettings({ type: "set-threshold", minutes: 5 });
+  assert.equal(state().thresholdMinutes, 5);
+  assert.deepEqual(state().sites, ["a.com"]);
+});
