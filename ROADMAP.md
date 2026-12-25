@@ -10,8 +10,8 @@
 - [x] S7 stats page
 - [x] Export and delete for confessions
 - [x] S8 icons, install steps for Chrome and Brave
-- [ ] SZ final review and fixes
+- [x] SZ final review and fixes
 
 ## Next up
 
-SZ. Not yet tried by hand: Brave, Firefox, and the real permission prompt.
+Nothing left to build. Not yet tried by hand: Brave, Firefox, and the real permission prompt.

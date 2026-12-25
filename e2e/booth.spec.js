@@ -57,10 +57,16 @@ test("reloading brings the booth back, Escape is a way out, and it fits a phone"
   await feed.reload();
   await expect(feed.getByRole("dialog")).toBeVisible();
   await feed.screenshot({ path: "test-results/phone.png" });
-  const overflow = await feed
-    .getByRole("dialog")
-    .evaluate((dialog) => dialog.scrollWidth - dialog.clientWidth);
-  expect(overflow).toBe(0);
+  const overflow = () =>
+    feed.getByRole("dialog").evaluate((dialog) => dialog.scrollWidth - dialog.clientWidth);
+  expect(await overflow()).toBe(0);
+  await feed.getByRole("button", { name: "Step inside" }).click();
+  await feed.getByLabel("What did you do on feed.test?").fill("Again.");
+  expect(await overflow()).toBe(0);
+  await feed.getByRole("button", { name: "Confess" }).click();
+  await expect(feed.getByRole("button", { name: "I refuse" })).toBeVisible();
+  expect(await overflow()).toBe(0);
+  await feed.screenshot({ path: "test-results/phone-penance.png" });
   await feed.keyboard.press("Escape");
   await expect(feed.getByRole("dialog")).toBeHidden();
 });

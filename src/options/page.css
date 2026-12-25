@@ -3,6 +3,7 @@
   --ink: #0e0e0d;
   --line: #4a473f;
   --text: #dcd8cc;
+  --edge: #7d796c;
   --quiet: #9a9588;
   --light: #e9a54b;
 }
@@ -61,7 +62,7 @@ form {
 input,
 button {
   min-height: 2.75rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   border-radius: 0;
   background: transparent;
   color: inherit;
