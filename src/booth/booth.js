@@ -2,7 +2,19 @@ import { lattice } from "../lattice.js";
 import css from "./booth.css";
 import { scenes } from "./scenes.js";
 
-const TYPING = ["keydown", "keypress", "keyup", "beforeinput", "input", "paste"];
+const TYPING = [
+  "keydown",
+  "keypress",
+  "keyup",
+  "beforeinput",
+  "input",
+  "compositionstart",
+  "compositionupdate",
+  "compositionend",
+  "paste",
+  "dragstart",
+  "drop",
+];
 
 /**
  * The confessional, drawn over the page in a closed shadow root.

@@ -1,10 +1,18 @@
 import { expect, test } from "./extension.js";
 
-test("the booth opens, hears a confession and closes", async ({ feed, worker }) => {
+test("the booth opens, hears a confession and closes", async ({ context, feed, worker }) => {
   // The page listens as hard as it can, on the outermost target there is.
   await feed.evaluate(() => {
     window.overheard = [];
-    for (const type of ["keydown", "keypress", "keyup", "beforeinput", "input"]) {
+    for (const type of [
+      "keydown",
+      "keypress",
+      "keyup",
+      "beforeinput",
+      "input",
+      "compositionupdate",
+      "compositionend",
+    ]) {
       window.addEventListener(
         type,
         (event) => window.overheard.push(event.key ?? event.data),
@@ -19,6 +27,14 @@ test("the booth opens, hears a confession and closes", async ({ feed, worker }) 
   await feed.getByRole("button", { name: "Step inside" }).click();
   await expect(feed.getByLabel("What did you do on feed.test?")).toBeFocused();
   await feed.keyboard.type("<b>I read the comments.</b>");
+  // The way Japanese or Chinese arrives: composed first, then committed.
+  const devtools = await context.newCDPSession(feed);
+  await devtools.send("Input.imeSetComposition", {
+    text: "ごめん",
+    selectionStart: 3,
+    selectionEnd: 3,
+  });
+  await devtools.send("Input.insertText", { text: "ごめん" });
   await feed.screenshot({ path: "test-results/confessing.png" });
   await feed.getByRole("button", { name: "Confess" }).click();
   await expect(feed.getByRole("button", { name: "I refuse" })).toBeVisible();
@@ -28,7 +44,7 @@ test("the booth opens, hears a confession and closes", async ({ feed, worker }) 
 
   const { state } = await worker.evaluate(() => chrome.storage.local.get("state"));
   expect(state.confessions).toMatchObject([
-    { site: "feed.test", text: "<b>I read the comments.</b>", atoned: true },
+    { site: "feed.test", text: "<b>I read the comments.</b>ごめん", atoned: true },
   ]);
   expect(await feed.evaluate(() => window.overheard)).toEqual([]);
 });
