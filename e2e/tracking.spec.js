@@ -29,3 +29,20 @@ test("the options refuse nonsense and fit a narrow window", async ({ options }) 
   );
   expect(overflow).toBe(0);
 });
+
+test("the tracking script follows every change to the list", async ({ options, worker }) => {
+  const matches = () =>
+    worker.evaluate(async () =>
+      (await chrome.scripting.getRegisteredContentScripts()).flatMap((script) => script.matches),
+    );
+  for (const site of ["a.feed.test", "b.feed.test"]) {
+    await options.getByLabel("Site", { exact: true }).fill(site);
+    await options.getByRole("button", { name: "Add" }).click();
+    await expect(options.getByText(`${site} is on the list.`)).toBeVisible();
+  }
+  expect(await matches()).toEqual(["https://*.a.feed.test/*", "https://*.b.feed.test/*"]);
+  for (const site of ["a.feed.test", "b.feed.test"]) {
+    await options.getByRole("button", { name: `Remove ${site}` }).click();
+  }
+  await expect.poll(matches).toEqual([]);
+});

@@ -13,9 +13,12 @@ const watchers = {
   async cover(sites) {
     const ids = [WATCHER.id];
     const running = await chrome.scripting.getRegisteredContentScripts({ ids });
-    if (running.length > 0) await chrome.scripting.unregisterContentScripts({ ids });
-    if (sites.length === 0) return;
-    await chrome.scripting.registerContentScripts([{ ...WATCHER, matches: sites.map(originOf) }]);
+    const scripts = [{ ...WATCHER, matches: sites.map(originOf) }];
+    // Updated in place, because a tab that loads between a removal and an addition goes unwatched.
+    if (sites.length === 0) {
+      if (running.length > 0) await chrome.scripting.unregisterContentScripts({ ids });
+    } else if (running.length > 0) await chrome.scripting.updateContentScripts(scripts);
+    else await chrome.scripting.registerContentScripts(scripts);
   },
 };
 

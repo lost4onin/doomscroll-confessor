@@ -35,7 +35,10 @@ export function createChapel({ store, sessions, grants, watchers, now, random })
       switch (message.type) {
         case "add-site": {
           const { before, after } = await update((state) => addSite(state, message.site));
-          if (!after.sites.includes(message.site)) return { ok: false, kind: "not-added" };
+          if (!after.sites.includes(message.site)) {
+            await grants.release(message.site);
+            return { ok: false, kind: "not-added" };
+          }
           const absorbed = before.sites.filter((site) => !after.sites.includes(site));
           await Promise.all(absorbed.map(grants.release));
           return { ok: true };

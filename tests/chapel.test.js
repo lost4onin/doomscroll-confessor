@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createChapel } from "../src/chapel.js";
-import { emptyState } from "../src/core/state.js";
+import { emptyState, MAX_SITES } from "../src/core/state.js";
 
 function setUp(initial = {}) {
   let visits = {};
@@ -153,4 +153,12 @@ test("deleting the confessions leaves the settings alone", async () => {
   await chapel.changeSettings({ type: "delete-confessions" });
   assert.deepEqual(state().confessions, []);
   assert.deepEqual(state().sites, ["a.com"]);
+});
+
+test("a site that did not fit on the list does not keep its permission", async () => {
+  const sites = Array.from({ length: MAX_SITES }, (_, i) => `site${i}.com`);
+  const { chapel, revoked } = setUp({ sites });
+  const answer = await chapel.changeSettings({ type: "add-site", site: "a.com" });
+  assert.deepEqual(answer, { ok: false, kind: "not-added" });
+  assert.ok(revoked.has("a.com"));
 });
