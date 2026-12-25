@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, expect, test as base } from "@playwright/test";
 
-const FEED = `<!doctype html><title>Feed</title>${"<p>One more post.</p>".repeat(400)}`;
+// A real page with a grudge: its CSS would hide any empty element it did not expect.
+const FEED = `<!doctype html><title>Feed</title><link rel="stylesheet" href="/feed.css">${"<p>One more post.</p>".repeat(400)}`;
 
 /**
  * The built extension in a real browser, with a feed served at https://feed.test.
@@ -28,9 +29,12 @@ export const test = base.extend({
     await context.route("https://feed.test/**", (route) =>
       route.fulfill({
         contentType: "text/html",
-        headers: { "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'" },
+        headers: { "content-security-policy": "default-src 'none'; style-src 'self'" },
         body: FEED,
       }),
+    );
+    await context.route("https://feed.test/feed.css", (route) =>
+      route.fulfill({ contentType: "text/css", body: "div:empty { display: none !important }" }),
     );
     await use(context);
     await context.close();

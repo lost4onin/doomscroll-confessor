@@ -1,5 +1,7 @@
 :host {
-  all: initial;
+  /* Page rules beat plain :host rules. Without these a stray "div:empty" hides the booth. */
+  all: initial !important;
+  display: block !important;
 }
 
 * {
