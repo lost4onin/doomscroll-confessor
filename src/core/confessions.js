@@ -25,3 +25,9 @@ export const addConfession = (state, confession) => ({
   ...state,
   confessions: [...state.confessions, confession].slice(-MAX_KEPT),
 });
+
+/** How many confessions were made on the same calendar day as `now`. */
+export function countToday(confessions, now) {
+  const today = new Date(now).toDateString();
+  return confessions.filter(({ at }) => new Date(at).toDateString() === today).length;
+}

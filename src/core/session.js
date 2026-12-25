@@ -19,10 +19,11 @@ const transitions = {
   },
   enter: (session) => (session.phase === "due" ? { ...session, phase: "confessing" } : session),
   leave: (session) => (countable.has(session.phase) ? session : DONE),
-  confess: (session) => (session.phase === "confessing" ? DONE : session),
+  confess: (session, { reply }) =>
+    session.phase === "confessing" ? { phase: "penance", activeMs: 0, reply } : session,
 };
 
-/** One visit to a listed site: idle, tracking, due, confessing, done, and round again. */
+/** One visit to a listed site: idle, tracking, due, confessing, penance, done, and round again. */
 export const advance = (session, event) => ({
   ...transitions[event.type](session, event),
   seenAt: event.now,
@@ -35,6 +36,8 @@ export function boothFor(session, site) {
       return { phase: "due", site, minutes: Math.round(session.activeMs / 60_000) };
     case "confessing":
       return { phase: "confessing", site };
+    case "penance":
+      return { phase: "penance", reply: session.reply };
     default:
       return null;
   }

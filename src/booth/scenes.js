@@ -60,4 +60,14 @@ export const scenes = {
       element("p", { className: "quiet", textContent: "Kept in this browser. Nobody is told." }),
     ];
   },
+
+  penance: (booth, send) => [
+    heading("So."),
+    element("p", { textContent: booth.reply }),
+    element(
+      "div",
+      { className: "actions" },
+      action("Go in peace", () => send({ type: "leave" })),
+    ),
+  ],
 };

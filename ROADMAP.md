@@ -5,7 +5,7 @@
 - [x] S2 site list and time threshold
 - [x] S3 scroll and time tracker
 - [x] S4 confessional overlay
-- [ ] S5 replies
+- [x] S5 replies
 - [ ] S6 penances
 - [ ] S7 stats page
 - [ ] S8 icons, install steps for Chrome and Brave
@@ -13,4 +13,4 @@
 
 ## Next up
 
-S5.
+S6.

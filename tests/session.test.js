@@ -16,7 +16,8 @@ test("a visit goes from tracking to the booth and back to scrolling", () => {
   assert.equal(play({ type: "progress", activeMs: 59_999 }).phase, "tracking");
   assert.equal(play(scroll).phase, "due");
   assert.equal(play(scroll, enter).phase, "confessing");
-  assert.equal(play(scroll, enter, confess).phase, "done");
+  assert.equal(play(scroll, enter, confess).phase, "penance");
+  assert.equal(play(scroll, enter, confess, leave).phase, "done");
   assert.deepEqual(play(scroll, leave, { type: "progress", activeMs: 5 }), {
     phase: "tracking",
     activeMs: 5,
@@ -36,4 +37,6 @@ test("the booth shows only when there is something to do in it", () => {
   assert.equal(boothFor(play(scroll, leave), "a.com"), null);
   assert.equal(boothFor(play(scroll), "a.com").minutes, 1);
   assert.equal(boothFor(play(scroll, enter), "a.com").phase, "confessing");
+  const answered = play(scroll, enter, { type: "confess", reply: "Hm." });
+  assert.deepEqual(boothFor(answered, "a.com"), { phase: "penance", reply: "Hm." });
 });

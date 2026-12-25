@@ -1,14 +1,16 @@
-import { addConfession } from "./core/confessions.js";
+import { addConfession, countToday } from "./core/confessions.js";
 import { advance, boothFor, wake } from "./core/session.js";
 import { covers } from "./core/sites.js";
+import { answerTo } from "./core/priest.js";
 import { addSite, removeSite } from "./core/state.js";
 
 /**
  * The use cases, and the only writer to storage.
  * `store` and `sessions` read and write; `grants` answers for the browser's site
- * permissions; `watchers` puts the tracking script on the listed sites; `now` is the clock.
+ * permissions; `watchers` puts the tracking script on the listed sites; `now` is the clock
+ * and `random` the dice.
  */
-export function createChapel({ store, sessions, grants, watchers, now }) {
+export function createChapel({ store, sessions, grants, watchers, now, random }) {
   let last = Promise.resolve();
 
   /** One job at a time, or two tabs would overwrite each other. */
@@ -56,11 +58,14 @@ export function createChapel({ store, sessions, grants, watchers, now }) {
         const all = await sessions.read();
         const time = now();
         const before = wake(all[site], time);
+        let reply;
         if (message.type === "confess" && before.phase === "confessing") {
+          reply = answerTo(message.text, countToday(state.confessions, time), random);
           await store.write(addConfession(state, { site, at: time, text: message.text }));
         }
         const session = advance(before, {
           ...message,
+          reply,
           now: time,
           thresholdMs: state.thresholdMinutes * 60_000,
         });

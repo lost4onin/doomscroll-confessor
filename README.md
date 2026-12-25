@@ -24,6 +24,7 @@ npm run build
 Time counts while the tab is visible and you scrolled in the last 30 seconds.
 Ten minutes away from a site resets it. Confessions stay in
 this browser: the newest 500 are kept, then the oldest are forgotten.
+The priest gets stranger with every confession on the same day.
 
 ## Permissions
 

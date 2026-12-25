@@ -19,7 +19,14 @@ const watchers = {
   },
 };
 
-const chapel = createChapel({ store, sessions, grants, watchers, now: Date.now });
+const chapel = createChapel({
+  store,
+  sessions,
+  grants,
+  watchers,
+  now: Date.now,
+  random: Math.random,
+});
 
 async function answer(raw, sender) {
   // Where a message came from is the browser's word, never the message's own.

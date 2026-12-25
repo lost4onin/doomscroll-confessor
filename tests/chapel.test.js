@@ -27,7 +27,7 @@ function setUp(initial = {}) {
   };
   const watchers = { cover: async (sites) => covered.push(sites) };
   return {
-    chapel: createChapel({ store, sessions, grants, watchers, now: () => time }),
+    chapel: createChapel({ store, sessions, grants, watchers, now: () => time, random: () => 0 }),
     covered,
     pass: (ms) => (time += ms),
     revoked,
