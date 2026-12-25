@@ -1,0 +1,167 @@
+:host {
+  all: initial;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+dialog {
+  --ink: #0e0e0d;
+  --line: #4a473f;
+  --text: #dcd8cc;
+  --quiet: #9a9588;
+  --light: #e9a54b;
+
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--ink);
+  color: var(--text);
+  color-scheme: dark;
+  font:
+    18px/1.6 "Iowan Old Style",
+    "Palatino Linotype",
+    Palatino,
+    Georgia,
+    serif;
+}
+
+dialog[open] {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+}
+
+.screen {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  border-right: 1px solid var(--line);
+}
+
+.lattice {
+  display: block;
+  animation: light-up 1.6s ease-out;
+}
+
+@keyframes light-up {
+  from {
+    opacity: 0.15;
+  }
+}
+
+.words {
+  align-self: center;
+  max-width: 580px;
+  padding: 48px 56px;
+}
+
+h1 {
+  margin: 0 0 16px;
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+p {
+  margin: 0 0 24px;
+  overflow-wrap: anywhere;
+}
+
+.quiet {
+  margin: 0;
+  color: var(--quiet);
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 140px;
+  margin-bottom: 24px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+button {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:first-child {
+  border-color: var(--text);
+}
+
+button:hover {
+  border-color: var(--light);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--light);
+  outline-offset: 3px;
+}
+
+h1:focus {
+  outline: none;
+}
+
+@media (max-width: 700px) {
+  dialog[open] {
+    display: block;
+  }
+
+  .screen {
+    position: static;
+    height: 26vh;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .words {
+    padding: 28px 20px;
+  }
+
+  h1 {
+    font-size: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lattice {
+    animation: none;
+  }
+}

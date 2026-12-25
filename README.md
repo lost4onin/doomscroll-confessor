@@ -22,13 +22,14 @@ npm run build
 ## What counts
 
 Time counts while the tab is visible and you scrolled in the last 30 seconds.
-Ten minutes away from a site resets it.
+Ten minutes away from a site resets it. Confessions stay in
+this browser: the newest 500 are kept, then the oldest are forgotten.
 
 ## Permissions
 
 | Permission                      | Why                                                            |
 | ------------------------------- | -------------------------------------------------------------- |
-| `storage`                       | Keeps your settings in this browser.                           |
+| `storage`                       | Keeps your settings and confessions in this browser.           |
 | `scripting`                     | Puts the scroll timer on the sites you listed, and only there. |
 | Site access, one site at a time | Asked for when you add a site, given back when you remove it.  |
 

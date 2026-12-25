@@ -69,5 +69,9 @@ $("threshold").addEventListener("change", async () => {
 });
 
 $("screen").append(lattice());
-chrome.storage.local.onChanged.addListener(render);
+chrome.storage.local.onChanged.addListener(({ state: { oldValue, newValue } }) => {
+  // A confession elsewhere should not redraw the form under someone's cursor.
+  const settings = (value) => JSON.stringify([value?.sites, value?.thresholdMinutes]);
+  if (settings(oldValue) !== settings(newValue)) render();
+});
 render();

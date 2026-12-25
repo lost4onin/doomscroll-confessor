@@ -1,3 +1,4 @@
+import { parseConfession } from "./confessions.js";
 import { isSite } from "./sites.js";
 import { isThreshold } from "./state.js";
 import { MAX_TICK_MS } from "./tracker.js";
@@ -12,6 +13,13 @@ const isActiveMs = (value) => Number.isFinite(value) && value > 0 && value <= MA
 
 const visits = {
   progress: ({ activeMs }) => isActiveMs(activeMs) && { type: "progress", activeMs },
+  look: () => ({ type: "look" }),
+  enter: () => ({ type: "enter" }),
+  leave: () => ({ type: "leave" }),
+  confess: (raw) => {
+    const text = parseConfession(raw.text);
+    return text && { type: "confess", text };
+  },
 };
 
 function parse(kinds, raw) {

@@ -1,4 +1,5 @@
-import { advance, wake } from "./core/session.js";
+import { addConfession } from "./core/confessions.js";
+import { advance, boothFor, wake } from "./core/session.js";
 import { covers } from "./core/sites.js";
 import { addSite, removeSite } from "./core/state.js";
 
@@ -49,18 +50,22 @@ export function createChapel({ store, sessions, grants, watchers, now }) {
     /** A message from a page on `host`. */
     visit: (host, message) =>
       enqueue(async () => {
-        const { sites, thresholdMinutes } = await store.read();
-        const site = sites.find((listed) => covers(listed, host));
+        const state = await store.read();
+        const site = state.sites.find((listed) => covers(listed, host));
         if (!site) return { ok: false, kind: "not-listed" };
         const all = await sessions.read();
         const time = now();
-        const session = advance(wake(all[site], time), {
+        const before = wake(all[site], time);
+        if (message.type === "confess" && before.phase === "confessing") {
+          await store.write(addConfession(state, { site, at: time, text: message.text }));
+        }
+        const session = advance(before, {
           ...message,
           now: time,
-          thresholdMs: thresholdMinutes * 60_000,
+          thresholdMs: state.thresholdMinutes * 60_000,
         });
         await sessions.write({ ...all, [site]: session });
-        return { ok: true };
+        return { ok: true, booth: boothFor(session, site) };
       }),
 
     /** The browser forgets the tracking script when the extension updates. */

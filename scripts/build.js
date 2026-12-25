@@ -11,6 +11,7 @@ for (const target of ["chromium", "firefox"]) {
   await build({
     entryPoints: ["src/worker.js", "src/watch.js", "src/options/options.js"],
     bundle: true,
+    loader: { ".css": "text" },
     outdir: out,
     entryNames: "[name]",
     target: ["chrome126", "firefox128"],

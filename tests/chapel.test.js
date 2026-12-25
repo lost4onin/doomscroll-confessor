@@ -103,3 +103,23 @@ test("ten minutes away starts the count again", async () => {
   await chapel.visit("a.com", { type: "progress", activeMs: 1_000 });
   assert.equal(visits()["a.com"].activeMs, 1_000);
 });
+
+async function openBooth(chapel) {
+  for (let i = 0; i < 6; i++) await chapel.visit("a.com", { type: "progress", activeMs: 10_000 });
+}
+
+test("a confession is kept once, however often it is sent", async () => {
+  const { chapel, state } = setUp({ sites: ["a.com"], thresholdMinutes: 1 });
+  await openBooth(chapel);
+  await chapel.visit("a.com", { type: "enter" });
+  await chapel.visit("a.com", { type: "confess", text: "I read the comments." });
+  await chapel.visit("a.com", { type: "confess", text: "I read the comments." });
+  assert.deepEqual(state().confessions, [{ site: "a.com", at: 0, text: "I read the comments." }]);
+});
+
+test("reloading the page does not get anyone out of the booth", async () => {
+  const { chapel } = setUp({ sites: ["a.com"], thresholdMinutes: 1 });
+  await openBooth(chapel);
+  const { booth } = await chapel.visit("a.com", { type: "look" });
+  assert.deepEqual(booth, { phase: "due", site: "a.com", minutes: 1 });
+});

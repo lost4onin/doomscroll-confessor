@@ -26,6 +26,8 @@ test("a page cannot change settings or claim an hour in one message", () => {
   for (const activeMs of [0, -1, NaN, "5", 3_600_000]) {
     assert.equal(parseVisitMessage({ type: "progress", activeMs }), null);
   }
+  assert.equal(parseVisitMessage({ type: "confess", text: "   " }), null);
+  assert.equal(parseVisitMessage({ type: "confess", text: "a".repeat(501) }), null);
   assert.deepEqual(parseVisitMessage({ type: "progress", activeMs: 5_000 }), {
     type: "progress",
     activeMs: 5_000,

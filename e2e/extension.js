@@ -14,6 +14,10 @@ export const test = base.extend({
   context: async ({}, use) => {
     const folder = await mkdtemp(join(tmpdir(), "confessor-"));
     await cp("dist/chromium", folder, { recursive: true });
+    // Playwright cannot see into a closed shadow root, so the copy under test opens it.
+    const script = await readFile(join(folder, "watch.js"), "utf8");
+    expect(script).toContain('mode: "closed"');
+    await writeFile(join(folder, "watch.js"), script.replace('mode: "closed"', 'mode: "open"'));
     const manifest = JSON.parse(await readFile(join(folder, "manifest.json"), "utf8"));
     manifest.host_permissions = ["https://*.feed.test/*"];
     await writeFile(join(folder, "manifest.json"), JSON.stringify(manifest));
@@ -41,6 +45,21 @@ export const test = base.extend({
     const find = () => context.pages().find((page) => page.url() === url);
     await expect.poll(find).toBeTruthy();
     await use(find());
+  },
+  /** A tab on the listed feed with the booth one scroll away from opening. */
+  feed: async ({ context, options, worker }, use) => {
+    await options.getByLabel("Site", { exact: true }).fill("feed.test");
+    await options.getByRole("button", { name: "Add" }).click();
+    await expect(options.getByText("feed.test is on the list.")).toBeVisible();
+    await worker.evaluate(() => {
+      const session = { phase: "tracking", activeMs: 15 * 60_000 - 1, seenAt: Date.now() };
+      return chrome.storage.session.set({ sessions: { "feed.test": session } });
+    });
+    const page = await context.newPage();
+    await page.goto("https://feed.test/");
+    await page.bringToFront();
+    await page.mouse.wheel(0, 500);
+    await use(page);
   },
 });
 

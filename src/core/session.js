@@ -2,23 +2,40 @@
 const GAP_MS = 10 * 60_000;
 
 const IDLE = { phase: "idle", activeMs: 0 };
+const DONE = { phase: "done", activeMs: 0 };
 
 /** The stored session, or a fresh one when there is none or it went stale. */
 export const wake = (session, now) => (session && now - session.seenAt <= GAP_MS ? session : IDLE);
 
+const countable = new Set(["idle", "tracking", "done"]);
+
+/** An event that makes no sense in the current phase changes nothing. */
 const transitions = {
+  look: (session) => session,
   progress(session, { activeMs, thresholdMs }) {
-    if (session.phase !== "idle" && session.phase !== "tracking") return session;
+    if (!countable.has(session.phase)) return session;
     const total = session.activeMs + activeMs;
     return { phase: total >= thresholdMs ? "due" : "tracking", activeMs: total };
   },
+  enter: (session) => (session.phase === "due" ? { ...session, phase: "confessing" } : session),
+  leave: (session) => (countable.has(session.phase) ? session : DONE),
+  confess: (session) => (session.phase === "confessing" ? DONE : session),
 };
 
-/**
- * One visit to a listed site: idle, tracking, then due.
- * An event that makes no sense in the current phase changes nothing.
- */
+/** One visit to a listed site: idle, tracking, due, confessing, done, and round again. */
 export const advance = (session, event) => ({
   ...transitions[event.type](session, event),
   seenAt: event.now,
 });
+
+/** What the page should show for a session, or null when the booth is closed. */
+export function boothFor(session, site) {
+  switch (session.phase) {
+    case "due":
+      return { phase: "due", site, minutes: Math.round(session.activeMs / 60_000) };
+    case "confessing":
+      return { phase: "confessing", site };
+    default:
+      return null;
+  }
+}

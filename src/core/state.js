@@ -1,3 +1,4 @@
+import { readConfessions } from "./confessions.js";
 import { covers, isSite } from "./sites.js";
 
 const VERSION = 1;
@@ -8,6 +9,7 @@ export const emptyState = () => ({
   version: VERSION,
   sites: [],
   thresholdMinutes: THRESHOLD.default,
+  confessions: [],
 });
 
 export const isThreshold = (value) =>
@@ -20,6 +22,7 @@ export function readState(raw) {
     version: VERSION,
     sites: Array.isArray(raw.sites) ? raw.sites.filter(isSite).slice(0, MAX_SITES) : [],
     thresholdMinutes: isThreshold(raw.thresholdMinutes) ? raw.thresholdMinutes : THRESHOLD.default,
+    confessions: readConfessions(raw.confessions),
   };
 }
 
