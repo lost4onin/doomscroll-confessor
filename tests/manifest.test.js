@@ -25,3 +25,9 @@ test("extension pages may run their own scripts and nothing else", () => {
   assert.match(policy, /default-src 'none'/);
   assert.doesNotMatch(policy, /unsafe|https?:/);
 });
+
+test("no site access is granted up front", () => {
+  const manifest = manifestFor("chromium", "1.0.0");
+  assert.equal(manifest.host_permissions, undefined);
+  assert.deepEqual(manifest.optional_host_permissions, ["https://*/*"]);
+});

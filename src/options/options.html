@@ -12,6 +12,25 @@
     <main>
       <h1>Doomscroll Confessor</h1>
       <p>Scroll too long and a confessional opens. Say what you did.</p>
+
+      <h2>Places you lose time</h2>
+      <form id="add" novalidate>
+        <label for="site">Site</label>
+        <input
+          id="site"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="example.com"
+        />
+        <button>Add</button>
+      </form>
+      <p id="notice" role="status"></p>
+      <ul id="sites"></ul>
+      <p id="none" class="quiet" hidden>
+        No sites yet. Add one and the browser will ask you to allow it.
+      </p>
+
       <p class="quiet">Everything stays in this browser. Nobody is told.</p>
     </main>
   </body>

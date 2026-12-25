@@ -6,6 +6,9 @@ export function manifestFor(target, version) {
     version,
     description: "Scroll too long and a confessional opens. Say what you did.",
     action: { default_title: "Doomscroll Confessor" },
+    permissions: ["storage"],
+    // Nothing is granted up front; each listed site is asked for by name.
+    optional_host_permissions: ["https://*/*"],
     options_ui: { page: "options.html", open_in_tab: true },
     content_security_policy: {
       extension_pages: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'",

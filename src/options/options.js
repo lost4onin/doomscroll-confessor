@@ -1,3 +1,60 @@
+import { covers, originOf, parseSite } from "../core/sites.js";
+import { MAX_SITES } from "../core/state.js";
 import { lattice } from "../lattice.js";
+import { store } from "../store.js";
 
-document.getElementById("screen").append(lattice());
+const $ = (id) => document.getElementById(id);
+const say = (text) => ($("notice").textContent = text);
+const send = (message) => chrome.runtime.sendMessage(message);
+
+let sites = [];
+
+function siteRow(site) {
+  const row = document.createElement("li");
+  const name = document.createElement("span");
+  name.textContent = site;
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.textContent = "Remove";
+  remove.setAttribute("aria-label", `Remove ${site}`);
+  remove.addEventListener("click", async () => {
+    const { ok } = await send({ type: "remove-site", site });
+    say(ok ? `${site} is off the list.` : `Could not remove ${site}. Try again.`);
+    $("site").focus();
+  });
+  row.append(name, remove);
+  return row;
+}
+
+async function render() {
+  ({ sites } = await store.read());
+  $("sites").replaceChildren(...sites.map(siteRow));
+  $("none").hidden = sites.length > 0;
+}
+
+/** Why a site cannot be added, or null when it can. */
+function objection(site) {
+  if (!site) return "That is not a site. Try something like example.com.";
+  const listed = sites.find((other) => covers(other, site));
+  if (listed) return `${listed} is already on the list.`;
+  if (sites.length >= MAX_SITES) return `${MAX_SITES} sites is the limit.`;
+  return null;
+}
+
+$("add").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const site = parseSite($("site").value);
+  const problem = objection(site);
+  if (problem) return say(problem);
+  // Must be the first thing awaited: the browser only asks while the click is fresh.
+  const allowed = await chrome.permissions.request({ origins: [originOf(site)] });
+  if (!allowed) return say(`${site} was not added: the browser needs your permission first.`);
+  const { ok } = await send({ type: "add-site", site });
+  if (!ok) return say(`Could not add ${site}. Try again.`);
+  $("site").value = "";
+  say(`${site} is on the list. Reload any tab where it is already open.`);
+});
+
+$("screen").append(lattice());
+chrome.storage.onChanged.addListener(render);
+render();

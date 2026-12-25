@@ -16,6 +16,13 @@ npm run build
 
 `dist/chromium` is for Chrome, Brave and Edge, `dist/firefox` for Firefox.
 
+## Permissions
+
+| Permission                      | Why                                                           |
+| ------------------------------- | ------------------------------------------------------------- |
+| `storage`                       | Keeps your settings in this browser.                          |
+| Site access, one site at a time | Asked for when you add a site, given back when you remove it. |
+
 ## Licence
 
 MIT, by Akrem Medimagh.
