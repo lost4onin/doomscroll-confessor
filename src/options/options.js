@@ -75,7 +75,8 @@ $("export").addEventListener("click", async () => {
   link.href = URL.createObjectURL(file);
   link.download = "confessions.json";
   link.click();
-  URL.revokeObjectURL(link.href);
+  // Not at once: a browser may still be reading it.
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 });
 
 $("delete").addEventListener("click", async () => {
