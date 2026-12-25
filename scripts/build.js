@@ -9,14 +9,19 @@ for (const target of ["chromium", "firefox"]) {
   const out = `dist/${target}`;
   await mkdir(out, { recursive: true });
   await build({
-    entryPoints: ["src/worker.js", "src/watch.js", "src/options/options.js"],
+    entryPoints: [
+      "src/worker.js",
+      "src/watch.js",
+      "src/options/options.js",
+      "src/options/stats.js",
+    ],
     bundle: true,
     loader: { ".css": "text" },
     outdir: out,
     entryNames: "[name]",
     target: ["chrome126", "firefox128"],
   });
-  for (const file of ["options.html", "page.css"])
+  for (const file of ["options.html", "stats.html", "page.css"])
     await cp(`src/options/${file}`, `${out}/${file}`);
   await writeFile(`${out}/manifest.json`, JSON.stringify(manifestFor(target, version), null, 2));
 }

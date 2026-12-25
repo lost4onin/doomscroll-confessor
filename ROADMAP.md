@@ -7,10 +7,10 @@
 - [x] S4 confessional overlay
 - [x] S5 replies
 - [x] S6 penances
-- [ ] S7 stats page
+- [x] S7 stats page
 - [ ] S8 icons, install steps for Chrome and Brave
 - [ ] SZ final review and fixes
 
 ## Next up
 
-S7.
+Export and delete for confessions, then S8.
