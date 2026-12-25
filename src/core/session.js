@@ -2,14 +2,22 @@ import { penanceText } from "./penances.js";
 
 /** Away from a site for this long and the count starts again. */
 const GAP_MS = 10 * 60_000;
+/** An open booth waits much longer: some penances take a while, and so does honesty. */
+const BOOTH_GAP_MS = 12 * 60 * 60_000;
 
 const IDLE = { phase: "idle", activeMs: 0 };
 const DONE = { phase: "done", activeMs: 0 };
 
-/** The stored session, or a fresh one when there is none or it went stale. */
-export const wake = (session, now) => (session && now - session.seenAt <= GAP_MS ? session : IDLE);
-
 const countable = new Set(["idle", "tracking", "done"]);
+const inBooth = new Set(["due", "confessing", "penance"]);
+
+/** The stored session, or a fresh one when there is none, it is damaged or it went stale. */
+export function wake(session, now) {
+  const away = now - session?.seenAt;
+  if (countable.has(session?.phase) && away <= GAP_MS) return session;
+  if (inBooth.has(session?.phase) && away <= BOOTH_GAP_MS) return session;
+  return IDLE;
+}
 
 /** An event that makes no sense in the current phase changes nothing. */
 const transitions = {

@@ -44,3 +44,17 @@ test("the booth shows only when there is something to do in it", () => {
     penance: "Drink a glass of water. All of it. Standing up.",
   });
 });
+
+test("time away resets the count but does not clear out the booth", () => {
+  const minutes = (count) => count * 60_000;
+  assert.equal(wake(play({ type: "progress", activeMs: 5 }), minutes(11)).phase, "idle");
+  assert.equal(wake(play(scroll, enter), minutes(11)).phase, "confessing");
+  assert.equal(wake(play(scroll, enter, confess), minutes(11)).phase, "penance");
+  assert.equal(wake(play(scroll, enter), minutes(13 * 60)).phase, "idle");
+});
+
+test("a damaged session starts over", () => {
+  for (const session of [null, {}, { phase: "due" }, { phase: "toString", seenAt: 0 }]) {
+    assert.equal(wake(session, 0).phase, "idle");
+  }
+});
